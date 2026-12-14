@@ -1,0 +1,121 @@
+# SecondLook
+
+**Evidence cards for the volunteer who answers a wildlife rescue line.**
+A check can ask you to verify. It can never tell you to ignore a caller.
+
+![Evidence card](docs/01-evidence-card.jpg)
+
+| Caller's phone | Somewhere else |
+|---|---|
+| ![Caller phone](docs/02-caller-phone.jpg) | ![Different place](docs/04-different-place.png) |
+
+## Problem
+
+Rescue lines receive sighting photos by message, and some of those photos are now made or edited
+with AI. Two documented examples:
+
+- Friends of Snakes Society (India) has written about AI-generated snake pictures sent to its helpline:
+  https://friendsofsnakes.org.in/ai-generated-snake-images-helpline/
+- In Singapore a man added a crocodile to his own reservoir photo with an AI tool; agencies searched
+  for the animal, and he was jailed for five weeks:
+  https://www.yahoo.com/news/us/articles/man-jailed-five-weeks-sharing-193500901.html
+
+Detectors alone are not enough to decide this. The WildAIGC-Bench paper (arXiv 2610.28087) reports
+that many AI wildlife images are judged real by most detector settings it tried. So SecondLook does
+not score "fake or real". It collects evidence the volunteer can see and check.
+
+## What it does
+
+| Check | How | What it cannot show |
+|---|---|---|
+| Same place, now | The caller takes live photos from a safe spot; ORB keypoints + RANSAC homography compare the fixed background | That the animal was there |
+| Sent before? | 64-bit picture hash against the last 40 reports on this computer, background matching against the last 12 | Pictures never sent to this computer |
+| File origin | AI markers in the file, EXIF, C2PA Content Credentials, optional manual SynthID result | Anything, when a messaging app stripped the data |
+| Species and place | BioCLIP-2 suggestion in the browser and GBIF occurrence counts; the volunteer decides | Escaped pets, patchy records |
+
+The card ends in a priority, never a verdict: *Respond now*, *Respond, and verify on the way*,
+*Routine response* or *Verify by phone first*. An unknown animal is treated as dangerous.
+
+## How it is built
+
+```
+caller's phone (capture.html)          volunteer's computer (index.html)
+  3 live photos, time, location  --->  checks -> evidence card -> priority
+        WebRTC (PeerJS), or a          |
+        .secondlook file               +- Web Worker: OpenCV.js scene match, BioCLIP-2 (ONNX Runtime Web)
+                                       +- C2PA / EXIF / byte scan, picture hash (local)
+                                       +- GBIF occurrence API (species name and coordinates only)
+```
+
+There is no application server and no API key. Photos are processed in the browser. The connection
+is set up through the public PeerJS broker. The photos travel between the two devices over an encrypted
+WebRTC channel; where no direct route exists, PeerJS may relay it through its TURN servers.
+(`?broker=host:port` selects a local broker for testing only.) GBIF receives the species name and the reported coordinates.
+
+Code map: `src/core` pure logic, `src/vision` scene matching and model worker, `src/net` phone link,
+`src/ui` interface, `scripts` model export and evaluation, `tests` unit and browser tests.
+
+## Run it
+
+```bash
+npm ci
+npm run dev                 # open the printed address
+npm test                    # unit tests
+npm run build && npm run preview
+```
+
+Browser test (needs Chromium and ffmpeg): in two other terminals run `npm run preview` and
+`npx peerjs --port 9000 --host 127.0.0.1`, then `node tests/e2e/run.mjs`.
+
+Press **Load practice case** to try it without a second device. The practice photo is a composite
+(see `public/CREDITS.txt`). The first use downloads the picture model (about 310 MB), then keeps it
+in the browser cache. The card works before the model arrives.
+
+A live caller link needs the app to be served over HTTPS, because phones only open the camera there.
+
+## Measured
+
+Scripts are in `scripts/`, raw results in `eval/`. No model was trained for this project.
+
+**Same place, real rooms** (Microsoft 7-Scenes, 400 pairs per row)
+
+| Pair | same place | unknown | different |
+|---|---|---|---|
+| Same room, 5-30 cm and 5-20° apart | 359 | 39 | 2 |
+| Same room, 30-80 cm and 20-45° apart | 118 | 147 | **135** |
+| Two different rooms | 0 | 1 | 399 |
+
+**Same place, HPatches sequences** (mostly flat scenes)
+
+| Pair | same place | unknown | different |
+|---|---|---|---|
+| Same scene, lighting changed (171) | 154 | 12 | 5 |
+| Same scene, viewpoint changed (177) | 164 | 9 | 4 |
+| Different scenes (348) | **1** | 0 | 347 |
+
+The "no shared details" limit (8 matches) was changed after seeing the room results, so read these
+numbers as development results, not as an independent test.
+
+**Species suggestion** (BioCLIP-2, 8-bit; 330 photos of 11 species that were removed from its
+training data, 125 candidate species): first guess right 73.9%, right in the top three 90.6%.
+When it says "suggests" (94% of photos) the first guess is right 77.3% of the time. These were photos
+where the animal is large; in a wide shot, click the animal to give the model a close-up.
+
+## Known limits
+
+- **An animal pasted into the caller's own real photo passes the place check.** If the tool used
+  adds no watermark or metadata, nothing here will catch it.
+- **A genuine caller who moves a lot between the two photos can be flagged**: about one in three in
+  the wider room test. The card asks for a retake from the same spot, and a flag never stops a rescue.
+- **A photo of a screen that shows the report picture passes the place check.** The card suggests asking
+  for a much wider shot.
+- A virtual camera or a spoofed phone location can defeat the live check.
+- Blank walls and water give too few details; the result is then "unknown".
+- Reuse history lives in one browser on one computer.
+- Not tried with a rescue organisation yet. That is the next step.
+
+## Licences
+
+Code: MIT. BioCLIP-2 (Imageomics): MIT. OpenCV: Apache-2.0. ONNX Runtime: MIT. Practice photos:
+see `public/CREDITS.txt`. 7-Scenes is used only for evaluation under its own research licence and is
+not included.

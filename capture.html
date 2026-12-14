@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Send a live photo · SecondLook</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='14' cy='14' r='9' fill='none' stroke='%23ffb547' stroke-width='4'/><path d='M21 21l8 8' stroke='%23ffb547' stroke-width='4' stroke-linecap='round'/></svg>">
+</head>
+<body class="caller">
+<main>
+  <h1>Show the rescue team the place</h1>
+  <p class="safety" id="safety"></p>
+  <ul class="steps">
+    <li>Stay where you are safe. <strong>Do not go closer.</strong></li>
+    <li>If you can do it safely, stand where you took your first photo and point the same way.</li>
+    <li>Point the phone at the spot where you saw it, wide enough to include doors, walls or furniture.</li>
+    <li>It is fine if the animal is no longer there.</li>
+  </ul>
+  <p class="muted">Three photos, the time and (if you allow it) your location go straight to the volunteer's computer.</p>
+  <button id="start" type="button" class="primary big">I am safe. Open camera</button>
+  <video id="video" playsinline muted hidden></video>
+  <button id="shoot" type="button" class="primary big" hidden>Take and send</button>
+  <p id="status" role="status" aria-live="polite"></p>
+  <div id="fallback" hidden>
+    <p>The phones could not connect. Send this file to the number you called.</p>
+    <button id="share" type="button" class="primary big">Share or save the file</button>
+  </div>
+</main>
+<script type="module" src="/src/ui/capture.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+Practice photos in demo/
+
+report.jpg is a composite made for practice: a ball python cut out of one photo and pasted
+onto a photo of a doorway. It does not show a real sighting.
+
+Snake: "Python regius" (ball python) by Dick Culbert, CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0), via the Imageomics Rare Species dataset.
+Source: https://farm1.staticflickr.com/659/21376489304_535d897825_o.jpg
+Changes: background removed, resized, pasted with an added shadow.
+
+Scenes (doorway, steps): HPatches sequences i_porta and i_steps (Balntas et al., CVPR 2017),
+https://github.com/hpatches/hpatches-dataset. Changes: resized; a small perspective warp was
+added to the "live" frames to imitate a hand-held camera.

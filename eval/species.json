@@ -1,0 +1,18 @@
+{
+  "dataset": "imageomics/rare-species (removed from BioCLIP-2 training data); non-animal: HPatches",
+  "candidates": 125,
+  "config": {
+    "minSimilarity": 0.7,
+    "minProbability": 0.35
+  },
+  "model": "imageomics/bioclip-2 (MIT), int8",
+  "animalPhotos": 330,
+  "top1": 0.739,
+  "top3": 0.906,
+  "familyTop1": 0.858,
+  "confidentShare": 0.936,
+  "accuracyWhenConfident": 0.773,
+  "nonAnimalPhotos": 116,
+  "nonAnimalCalledConfident": 2,
+  "msPerImageWasm": 2942
+}

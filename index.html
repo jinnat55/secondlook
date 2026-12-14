@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SecondLook · evidence cards for wildlife rescue lines</title>
+<meta name="description" content="Check a sighting photo before the team drives out, without ever delaying a rescue.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='14' cy='14' r='9' fill='none' stroke='%23ffb547' stroke-width='4'/><path d='M21 21l8 8' stroke='%23ffb547' stroke-width='4' stroke-linecap='round'/></svg>">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><span class="lens" aria-hidden="true"></span>SecondLook</a>
+  <p>For the volunteer who answers the rescue line</p>
+  <div class="actions">
+    <button id="practice" type="button" class="ghost">Load practice case</button>
+    <button id="reset" type="button" class="ghost">Clear stored reports</button>
+  </div>
+</header>
+<main class="console">
+  <section class="intake panel" aria-labelledby="intake-h">
+    <h1 id="intake-h">New report</h1>
+    <label class="drop" id="drop" tabindex="0">
+      <input id="photo" type="file" accept="image/*" tabindex="-1">
+      <img id="preview" alt="Photo sent by the caller" hidden>
+      <span id="drop-text"><strong>Drop the caller's photo</strong><br>or click to choose it</span>
+    </label>
+    <label class="field">Reported location <small>latitude, longitude</small>
+      <span class="row"><input id="coords" inputmode="decimal" placeholder="17.3850, 78.4867"><button id="here" type="button" class="ghost">Use mine</button></span>
+    </label>
+    <label class="field">Animal, by your own judgement
+      <select id="species"><option value="">Not sure yet</option></select>
+    </label>
+    <label class="field" id="zoom-hint">Small animal in a wide shot? Click it in the photo, or look closer at
+      <select id="zoom-area"><option value="">whole photo</option><option value="0.5,0.5">the middle</option><option value="0.5,0.8">the bottom</option><option value="0.5,0.2">the top</option><option value="0.2,0.5">the left</option><option value="0.8,0.5">the right</option></select>
+    </label>
+    <p id="suggest" class="suggest" aria-live="polite"></p>
+    <label class="check"><input id="risk" type="checkbox" checked> Someone may be at risk, or the animal is indoors</label>
+    <p class="safety" id="safety"></p>
+  </section>
+
+  <section class="evidence" aria-labelledby="ev-h">
+    <div class="card3d" id="card">
+      <div class="priority" id="priority" data-level="idle" role="status" aria-live="polite">
+        <span class="beacon" aria-hidden="true"></span>
+        <div><h2 id="ev-h">Waiting for a photo</h2><p id="priority-detail">The card fills in as checks finish. Dispatch never waits for it.</p></div>
+      </div>
+      <ol class="tiles" id="tiles"></ol>
+      <div class="cardfoot">
+        <span id="timing"></span>
+        <button id="copy" type="button" class="ghost" disabled>Copy note for the team</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="live panel" aria-labelledby="live-h">
+    <h2 id="live-h">Live photo of the spot</h2>
+    <p class="muted">The caller photographs the place from where they are safe. The animal does not need to be in it.</p>
+    <div id="practice-live" class="practice" hidden>
+      <p><strong>Practice case.</strong> A snake pasted onto a real doorway. Play the caller:</p>
+      <button id="practice-same" type="button">Caller is really there</button>
+      <button id="practice-other" type="button">Caller is somewhere else</button>
+    </div>
+    <button id="make-link" type="button" class="primary" disabled>Create caller link</button>
+    <div id="linkbox" hidden>
+      <canvas id="qr" aria-label="QR code for the caller link"></canvas>
+      <input id="link" readonly aria-label="Caller link">
+      <button id="copy-link" type="button" class="ghost">Copy link</button>
+      <p id="link-status" class="muted" role="status"></p>
+    </div>
+    <label class="field">If the phone cannot connect, open the file the caller sends
+      <input id="import" type="file" accept=".secondlook,application/json" disabled>
+    </label>
+    <label class="field">Optional: check the report photo at <a href="https://synthid.com" target="_blank" rel="noopener">synthid.com</a>
+      <select id="synthid"><option value="">Not checked</option><option value="found">Watermark found</option><option value="not-found">No watermark</option></select>
+    </label>
+  </section>
+
+  <section class="stage panel" id="stage" hidden aria-labelledby="stage-h">
+    <h2 id="stage-h">Report photo and live photo</h2>
+    <p id="stage-note" class="muted"></p>
+    <canvas id="matchview" aria-label="Lines join details that appear in both photos"></canvas>
+  </section>
+</main>
+<footer><p>Photos are not stored on any server; they travel encrypted from the phone to this computer. A check can ask you to verify; it can never tell you to ignore a caller.</p><p>Practice photos: <a href="CREDITS.txt">credits and licences</a>.</p></footer>
+<script type="module" src="/src/ui/console.js"></script>
+</body>
+</html>

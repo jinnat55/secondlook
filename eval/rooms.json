@@ -1,0 +1,32 @@
+{
+  "dataset": "Microsoft 7-Scenes, every 10th frame; near = 5-30 cm and 5-20 deg apart, wide = 30-80 cm and 20-45 deg",
+  "config": {
+    "maxSide": 800,
+    "features": 1500,
+    "ratio": 0.78,
+    "ransacPx": 4,
+    "match": 25,
+    "weak": 8,
+    "minRatio": 0.25
+  },
+  "table": {
+    "same:near": {
+      "n": 400,
+      "same": 359,
+      "unknown": 39,
+      "different": 2
+    },
+    "same:wide": {
+      "n": 400,
+      "same": 118,
+      "unknown": 147,
+      "different": 135
+    },
+    "different:room": {
+      "n": 400,
+      "same": 0,
+      "unknown": 1,
+      "different": 399
+    }
+  }
+}
