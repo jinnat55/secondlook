@@ -1,0 +1,17 @@
+{
+ "note": "depthCue() on three simulated photos of one flat picture",
+ "out": {
+  "flat, hand-held up to 6 deg": {
+   "depth": 2,
+   "flat": 118,
+   "unclear": 14,
+   "n": 134
+  },
+  "flat, turned up to 15 deg": {
+   "depth": 5,
+   "flat": 99,
+   "unclear": 30,
+   "n": 134
+  }
+ }
+}

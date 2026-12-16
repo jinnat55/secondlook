@@ -6,6 +6,8 @@ import { parseCoords, distanceKm, gbifUrl, rangeLookup } from '../src/core/geo.j
 import { imageSize } from '../src/core/imagesize.js';
 import { scanBytes, originCheck } from '../src/core/provenance.js';
 import { rankSpecies } from '../src/core/species.js';
+import { depthCue } from '../src/core/depth.js';
+import { mapPoint, spotBox } from '../src/core/spot.js';
 import { validLivePayload, toFileText, fromFileText, newToken } from '../src/net/payload.js';
 
 const now = Date.now();
@@ -139,4 +141,45 @@ test('live photo data from the caller is checked before use', () => {
   assert.equal(validLivePayload({ ...good, gps: { lat: 'x', lng: 0 } }, token), false);
   assert.equal(fromFileText(toFileText(good), token).frames[0].byteLength, 500);
   assert.equal(fromFileText('{broken', token), null);
+  assert.equal(validLivePayload({ ...good, round: 2 }, token), true);
+  assert.equal(validLivePayload({ ...good, round: 3 }, token), false);
+  assert.equal(validLivePayload({ ...good, round: 'x' }, token), false);
+});
+
+test('depth cue: a flat surface and a room with depth are told apart, and weak evidence gives no opinion', () => {
+  const pair = (inliers, matches, verdict = 'same') => ({ verdict, inliers, matches });
+  assert.equal(depthCue([pair(95, 100), pair(97, 100)]).cue, 'flat');
+  assert.equal(depthCue([pair(95, 100), pair(60, 100)]).cue, 'unclear'); // one odd pair does not give reassurance
+  assert.equal(depthCue([pair(60, 100), pair(55, 100), pair(95, 100)]).cue, 'depth'); // the middle pair decides
+  assert.equal(depthCue([pair(85, 100)]).cue, 'unclear'); // between the two limits
+  assert.equal(depthCue([pair(10, 12), pair(40, 100, 'different')]).cue, 'unclear'); // too few details, or not the same place
+  assert.equal(depthCue([]).cue, 'unclear');
+});
+
+test('depth and animal notes are advice only: they never change the status or the priority', () => {
+  const base = { scenes: [scene('same', 120, 0.9)], frameDiffs: [3, 4], copyDistances: [20, 22], takenAt: now, requestedAt: now - 60000, gps: null };
+  const plain = sceneCheck(base, null);
+  const flat = sceneCheck({ ...base, depth: { cue: 'flat', ratio: 0.97 } }, null);
+  const deep = sceneCheck({ ...base, depth: { cue: 'depth', ratio: 0.55 }, animal: 'same-species' }, null);
+  assert.equal(flat.status, plain.status);
+  assert.equal(deep.status, plain.status);
+  assert.ok(plain.notes.some((n) => n.startsWith('Depth was not tested')), 'with one set only, say that depth was not tested');
+  assert.ok(flat.notes.some((n) => n.startsWith('Flat:') && n.includes('97%')));
+  assert.ok(!plain.notes.some((n) => n.startsWith('Flat:')), 'one set from one spot is never called flat');
+  assert.ok(deep.notes.some((n) => n.startsWith('Depth:')));
+  assert.ok(deep.notes.some((n) => n.includes('same species')));
+  assert.ok(flat.notes.some((n) => n.includes('does not show that the animal was there')), 'the standing caveat stays');
+});
+
+test('a spot in the report photo is found again in the live photo, or not at all', () => {
+  const shift = [1, 0, 30, 0, 1, -10, 0, 0, 1];
+  assert.deepEqual(mapPoint(shift, 100, 100), [130, 90]);
+  const box = spotBox(shift, 100, 100, 80, 640, 480);
+  assert.deepEqual([box.cx, box.cy, box.side, box.inside], [130, 90, 80, true]);
+  const twice = [2, 0, 0, 0, 2, 0, 0, 0, 1];
+  assert.equal(spotBox(twice, 100, 100, 80, 640, 480).side, 160);
+  assert.equal(spotBox(shift, 630, 100, 80, 640, 480).inside, false, 'the spot falls outside the live photo');
+  assert.equal(spotBox(null, 1, 1, 80, 640, 480), null);
+  assert.equal(spotBox([1, 0, 0, 0, 1, 0, 0, 0, -1], 1, 1, 80, 640, 480), null, 'a spot behind the camera');
+  assert.equal(spotBox([100, 0, 0, 0, 100, 0, 0, 0, 1], 1, 1, 80, 640, 480), null, 'an absurd zoom is not trusted');
 });

@@ -29,6 +29,8 @@ not score "fake or real". It collects evidence the volunteer can see and check.
 | Check | How | What it cannot show |
 |---|---|---|
 | Same place, now | The caller takes live photos from a safe spot; ORB keypoints + RANSAC homography compare the fixed background | That the animal was there |
+| Depth hint (inside "Same place"), optional | After the caller takes a second set one step to the side, do the two sets fit one flat surface? A room with depth does not; a photo of a screen does | Anything alone: a caller who did not move looks flat too, and the numbers below come from simulated flat pictures |
+| The animal's spot | You mark the animal; the match shows the same spot in the live photo, side by side | Whether the animal was ever there. It may have moved on |
 | Sent before? | 64-bit picture hash against the last 40 reports on this computer, background matching against the last 12 | Pictures never sent to this computer |
 | File origin | AI markers in the file, EXIF, C2PA Content Credentials, optional manual SynthID result | Anything, when a messaging app stripped the data |
 | Species and place | BioCLIP-2 suggestion in the browser and GBIF occurrence counts; the volunteer decides | Escaped pets, patchy records |
@@ -96,6 +98,24 @@ Scripts are in `scripts/`, raw results in `eval/`. No model was trained for this
 The "no shared details" limit (8 matches) was changed after seeing the room results, so read these
 numbers as development results, not as an independent test.
 
+**Flat picture or real place** (`scripts/eval_planar.mjs`, `scripts/eval_depth_rule.mjs`). Real: the 7-Scenes
+pairs above that the matcher calls "same". Flat: a frame warped by a random camera turn, with noise, blur and
+an exposure change. This is a simulation, not photographs of screens. Limits were picked from round numbers
+before looking at the split by room.
+
+| Pair of photos | fit to one flat surface ≥ 90% ("flat") | fit < 80% ("depth") |
+|---|---|---|
+| Real room, 5-30 cm apart (359 pairs) | 2.8% | 87% |
+| Real room, 30-80 cm apart (118 pairs) | 0% | 97% |
+| Simulated flat picture, turned up to 8° (400) | 89% | 0.7% |
+| Simulated flat picture, turned up to 20° (400) | 78% | 5% |
+
+The shipped rule compares the three photos of the first set with the three of the second set, one pair
+each: "depth" needs the middle pair to be below 80%, and "flat" needs every pair at or above 90%. Without a
+second set the card says that depth was not tested, and never calls a single set flat. On 134 simulated flat triples the rule said "depth" for 1.5% (hand-held, up to
+6°) and 3.7% (turned up to 15°), and "flat" for 88% and 74%. Real screens add glare, moiré and lens distortion that
+this does not model. The hint changes no status and no priority; it is one line on the card.
+
 **Species suggestion** (BioCLIP-2, 8-bit; 330 photos of 11 species that were removed from its
 training data, 125 candidate species): first guess right 73.9%, right in the top three 90.6%.
 When it says "suggests" (94% of photos) the first guess is right 77.3% of the time. These were photos
@@ -103,12 +123,15 @@ where the animal is large; in a wide shot, click the animal to give the model a 
 
 ## Known limits
 
-- **An animal pasted into the caller's own real photo passes the place check.** If the tool used
-  adds no watermark or metadata, nothing here will catch it.
+- **An animal pasted into the caller's own real photo passes the place check.** The animal's spot shows the
+  volunteer whether anything is there now, but an animal that has "moved on" looks the same as one that never was.
+  If the tool used adds no watermark or metadata, nothing here will catch it.
 - **A genuine caller who moves a lot between the two photos can be flagged**: about one in three in
   the wider room test. The card asks for a retake from the same spot, and a flag never stops a rescue.
-- **A photo of a screen that shows the report picture passes the place check.** The card suggests asking
-  for a much wider shot.
+- **A photo of a screen that shows the report picture passes the place check.** The depth hint flags most
+  simulated flat pictures (74-88%) once the caller has sent the optional second set after a step to the
+  side, but it has not been tried on real screens, and a caller who did not move also looks flat. Without the
+  second set nothing separates a screen from a real place.
 - A virtual camera or a spoofed phone location can defeat the live check.
 - Blank walls and water give too few details; the result is then "unknown".
 - Reuse history lives in one browser on one computer.

@@ -38,6 +38,7 @@
   </section>
 
   <section class="evidence" aria-labelledby="ev-h">
+    <div class="tour"><button id="tour-start" type="button" class="primary">▶ Watch a 30-second case</button></div>
     <div class="card3d" id="card">
       <div class="priority" id="priority" data-level="idle" role="status" aria-live="polite">
         <span class="beacon" aria-hidden="true"></span>
@@ -78,9 +79,18 @@
     <h2 id="stage-h">Report photo and live photo</h2>
     <p id="stage-note" class="muted"></p>
     <canvas id="matchview" aria-label="Lines join details that appear in both photos"></canvas>
+    <div id="spot" class="spot" hidden>
+      <h3>The animal's spot</h3>
+      <div id="spot-pair" class="spotpair">
+        <figure><canvas id="spot-a" width="240" height="240" aria-label="The animal in the report photo"></canvas><figcaption>Report photo</figcaption></figure>
+        <figure><canvas id="spot-b" width="240" height="240" aria-label="The same spot in the live photo"></canvas><figcaption>Live photo, same spot</figcaption></figure>
+      </div>
+      <p id="spot-note" class="muted" aria-live="polite"></p>
+    </div>
   </section>
 </main>
 <footer><p>Photos are not stored on any server; they travel encrypted from the phone to this computer. A check can ask you to verify; it can never tell you to ignore a caller.</p><p>Practice photos: <a href="CREDITS.txt">credits and licences</a>.</p></footer>
+<div id="tour-bar" class="tourbar" hidden><p id="tour-caption" role="status" aria-live="polite"></p><button id="tour-stop" type="button" class="ghost">Stop</button></div>
 <script type="module" src="/src/ui/console.js"></script>
 </body>
 </html>

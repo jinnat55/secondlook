@@ -32,6 +32,15 @@ await page.goto(`${BASE}/?broker=127.0.0.1:9000`);
 await page.locator('#species option').nth(5).waitFor({ state: 'attached' });
 await page.screenshot({ path: `${OUT}/01-empty.png` });
 
+step('30-second walkthrough');
+await page.click('#tour-start');
+await page.locator('#tour-caption:has-text("somewhere else")').waitFor({ timeout: 90000 });
+await page.locator('#priority[data-level=parallel]').waitFor({ timeout: 30000 });
+await page.locator('#tour-caption:has-text("really is at the door")').waitFor({ timeout: 90000 });
+await page.locator('#priority[data-level=now]').waitFor({ timeout: 30000 });
+await page.locator('#tour-bar').waitFor({ state: 'hidden', timeout: 30000 });
+assert.equal(await page.locator('#suggest').textContent(), 'The animal is already set for this walkthrough.', 'the walkthrough must not start the model download');
+
 step('practice report');
 await page.click('#practice');
 await page.locator('#timing:has-text("finished")').waitFor({ timeout: 120000 });
@@ -43,6 +52,8 @@ step('practice: same place');
 await page.click('#practice-same');
 await until(page, 'scene', 'pass');
 assert.equal(await page.locator('#priority').getAttribute('data-level'), 'now');
+await page.locator('#spot-pair').waitFor({ state: 'visible', timeout: 30000 }); // the animal's spot, found again in the live photo
+assert.ok(!(await page.locator('.tile[data-id=scene]').innerText()).includes('Flat:'), 'photos from one spot must never be called flat');
 await page.waitForTimeout(2500);
 await page.screenshot({ path: `${OUT}/03-same.png`, fullPage: true });
 
@@ -86,8 +97,17 @@ await phone.locator('#status:has-text("Sent")').waitFor({ timeout: 40000 });
 await phone.screenshot({ path: `${OUT}/09-sent.png` });
 await page.locator('#link-status:has-text("Live photo received")').waitFor({ timeout: 120000 });
 step(`live scene: ${await status(page, 'scene')} | ${await page.locator('.tile[data-id=scene] .headline').textContent()}`);
+assert.ok((await page.locator('.tile[data-id=scene]').innerText()).includes('Depth was not tested'), 'one set from one spot: depth is not tested, and never called flat');
 await page.waitForTimeout(2500);
 await page.screenshot({ path: `${OUT}/10-live.png`, fullPage: true });
+
+step('optional second set after a step to the side');
+await phone.locator('#second').waitFor({ state: 'visible', timeout: 10000 });
+await phone.screenshot({ path: `${OUT}/09b-second.png` });
+await phone.click('#shoot2');
+await phone.locator('#status:has-text("Second set sent")').waitFor({ timeout: 40000 });
+await page.locator('#link-status:has-text("Second set received")').waitFor({ timeout: 120000 });
+assert.match(await page.locator('.tile[data-id=scene]').innerText(), /(Flat|Depth):/, 'the second set must give the card a depth line');
 
 step('fallback: phones cannot connect, file is imported');
 const phone2 = await phoneCtx.newPage();
@@ -121,6 +141,23 @@ await page.setViewportSize({ width: 390, height: 844 });
 await page.waitForTimeout(800);
 await page.screenshot({ path: `${OUT}/11-mobile.png`, fullPage: true });
 assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'page scrolls sideways');
+
+step('slow or metered connection: the model waits for a click');
+const slow = await browser.newContext({ viewport: { width: 390, height: 844 } });
+await slow.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true, effectiveType: '4g', type: 'wifi' } }));
+await mockGbif(slow);
+const slowPage = await slow.newPage();
+watch(slowPage, 'metered');
+const modelRequests = [];
+slowPage.on('request', (r) => { if (r.url().includes('bioclip2-vision')) modelRequests.push(r.url()); });
+await slowPage.goto(`${BASE}/?broker=127.0.0.1:9000`);
+await slowPage.locator('#species option').nth(5).waitFor({ state: 'attached' });
+await slowPage.click('#practice');
+await slowPage.locator('#suggest:has-text("not loaded")').waitFor({ timeout: 60000 });
+await slowPage.locator('#timing:has-text("finished")').waitFor({ timeout: 120000 });
+assert.equal(modelRequests.length, 0, 'no model bytes may be requested before the volunteer agrees');
+await slowPage.click('#practice-same');
+await until(slowPage, 'scene', 'pass'); // the checks work without the model
 
 await cam.close();
 await browser.close();

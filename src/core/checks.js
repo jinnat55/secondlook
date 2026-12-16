@@ -28,13 +28,21 @@ export function sceneCheck(live, claimed) {
   } else if (!live.gps) notes.push('The caller did not share a location');
   if (live.practice) notes.push('Practice photos, not a real call');
   if (live.imported) notes.push('Received as a file, so the capture could not be observed live. Its time comes from the caller\'s phone');
-  notes.push('Matching the place does not show that the animal was there');
+  if (best.verdict !== 'different') {
+    const d = live.depth, fit = d?.ratio == null ? '' : ` (fit ${Math.round(d.ratio * 100)}%)`;
+    if (!d) notes.push('Depth was not tested. If it is safe, ask the caller to step to the left and send a second set');
+    else if (d.cue === 'depth') notes.push(`Depth: after a step to the side the photos no longer fit one flat surface${fit}. That points to a real place with things at different distances`);
+    else if (d.cue === 'flat') notes.push(`Flat: after a step to the side the photos still line up like one flat picture${fit}. A photo of a screen does this, and so does a caller who did not move`);
+    else notes.push('Depth: the second set did not settle it (the photos are too different, or too alike)');
+  }
+  if (live.animal === 'same-species') notes.push('The picture model sees the same species at the same spot in the live photo. Look at the two crops to confirm');
+  notes.push('A matching place does not show that the animal was there');
   if (best.verdict === 'different') {
     problems.unshift('The live photo does not line up with the report photo');
     notes.unshift('Ask for a retake from the same spot and angle. A big change of viewpoint can cause this too');
   }
   if (problems.length) return { ...c, status: 'warn', strong: best.verdict === 'different' || problems.some((p) => p.includes('copy') || p.includes('identical')), headline: problems[0], notes: [...problems.slice(1), ...notes] };
-  if (best.verdict === 'same') return { ...c, status: 'pass', headline: `Same place: ${best.inliers} fixed details line up`, notes: [...notes, 'A photo of a screen showing the same picture would match too. If in doubt, ask for a much wider shot'] };
+  if (best.verdict === 'same') return { ...c, status: 'pass', headline: `Same place: ${best.inliers} fixed details line up`, notes: [...notes, ...(live.depth?.cue === 'depth' ? [] : ['A photo of a screen showing the same picture would match too'])] };
   return { ...c, headline: 'Too little to compare the two photos', notes: ['Ask for a wider shot with fixed objects such as a door frame or tiles', ...notes] };
 }
 

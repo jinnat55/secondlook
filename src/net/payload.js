@@ -9,6 +9,7 @@ export function validLivePayload(p, token) {
   if (!Array.isArray(p.frames) || !p.frames.length || p.frames.length > MAX_FRAMES) return false;
   if (!p.frames.every((f) => (f instanceof ArrayBuffer || ArrayBuffer.isView(f)) && f.byteLength > 100 && f.byteLength <= MAX_FRAME_BYTES)) return false;
   if (!Number.isFinite(p.takenAt)) return false;
+  if (p.round !== undefined && p.round !== 1 && p.round !== 2) return false; // 2 = the optional set taken after a step to the side
   if (p.gps !== null && !(Number.isFinite(p.gps?.lat) && Number.isFinite(p.gps?.lng) && Math.abs(p.gps.lat) <= 90 && Math.abs(p.gps.lng) <= 180)) return false;
   return true;
 }

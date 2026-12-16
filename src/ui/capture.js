@@ -42,26 +42,38 @@ async function frame() {
   return blob.arrayBuffer();
 }
 
-$('shoot').addEventListener('click', async () => {
-  $('shoot').disabled = true;
+async function run(round) {
+  const button = round === 1 ? $('shoot') : $('shoot2');
+  button.disabled = true; $('skip2').disabled = true;
   const frames = [];
   for (let i = 0; i < MAX_FRAMES; i++) {
     say(`Hold still… photo ${i + 1} of ${MAX_FRAMES}`);
     frames.push(await frame());
     await new Promise((r) => setTimeout(r, 600));
   }
-  $('video').srcObject.getTracks().forEach((t) => t.stop());
-  $('video').hidden = $('shoot').hidden = true;
-  payload = { type: 'live', token, takenAt: Date.now(), openedAt, gps, imported: false, frames };
+  $('video').hidden = $('shoot').hidden = $('second').hidden = true;
+  if (round === 2) $('video').srcObject.getTracks().forEach((t) => t.stop());
+  payload = { type: 'live', token, takenAt: Date.now(), openedAt, gps, imported: false, frames, round };
   say('Sending…');
   try {
     if (!peerId) throw new Error('no direct link'); // never guess an address: send a file instead
     await sendLive(peerId, payload);
-    say('Sent. Thank you. Stay back and wait for the team.');
+    if (round === 1) {
+      say('Sent. Thank you. Stay back and wait for the team.');
+      $('second').hidden = false; $('video').hidden = false; // the camera stays on for the optional second set
+    } else say('Second set sent. Thank you. Stay back and wait for the team.');
   } catch {
+    $('video').srcObject.getTracks().forEach((t) => t.stop());
     say('');
     $('fallback').hidden = false;
   }
+}
+$('shoot').addEventListener('click', () => run(1));
+$('shoot2').addEventListener('click', () => run(2));
+$('skip2').addEventListener('click', () => {
+  $('video').srcObject.getTracks().forEach((t) => t.stop());
+  $('video').hidden = $('second').hidden = true;
+  say('Thank you. Stay back and wait for the team.');
 });
 
 $('share').addEventListener('click', async () => {
