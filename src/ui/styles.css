@@ -1,8 +1,8 @@
 @import '@fontsource-variable/fraunces';
 @import '@fontsource-variable/inter';
-:root{--bg:#08100e;--panel:#101b18;--edge:#22332e;--ink:#eaf1ec;--muted:#9db0a8;--amber:#ffb547;--pass:#6ee7a8;--warn:#ff8a5c;--unknown:#aebfb8;--r:18px;color-scheme:dark}
+:root{--bg:#08100e;--panel:#101b18;--edge:#22332e;--ink:#eaf1ec;--muted:#b6c7bf;--amber:#ffb547;--pass:#6ee7a8;--warn:#ff8a5c;--unknown:#aebfb8;--r:18px;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.5 'Inter Variable',system-ui,sans-serif;color:var(--ink);background:
+body{margin:0;font:16px/1.55 'Inter Variable',system-ui,sans-serif;color:var(--ink);background:
  radial-gradient(1100px 600px at 75% -10%,#1b3a2f 0,transparent 60%),
  radial-gradient(700px 500px at -10% 110%,#3a2a12 0,transparent 55%),
  repeating-radial-gradient(circle at 80% 20%,transparent 0 38px,rgba(255,255,255,.025) 38px 39px),var(--bg);min-height:100vh}
@@ -58,13 +58,13 @@ button:disabled,input:disabled{opacity:.45;cursor:default}
 .tile{display:flex;gap:.8rem;padding:.8rem .9rem;border-radius:14px;background:#0a1210;border:1px solid var(--edge);transform:translateZ(12px)}
 .tile p{margin:.15rem 0 0}
 .headline{font-weight:600}
-.note{font-size:.86rem}
+.note{font-size:.96rem}
 .badge{width:30px;height:30px;flex:none;border-radius:10px;display:grid;place-items:center;font-weight:800;background:#ffffff0f;color:var(--unknown)}
 .tile[data-status=pass]{border-color:#2f6a4f}.tile[data-status=pass] .badge{background:var(--pass);color:#062013}
 .tile[data-status=warn]{border-color:#8a4a32}.tile[data-status=warn] .badge{background:var(--warn);color:#2a0d02}
 .tile[data-status=busy] .badge{animation:blink 1s infinite alternate}
 @keyframes blink{to{opacity:.35}}
-.cardfoot{display:flex;justify-content:space-between;align-items:center;gap:.6rem;color:var(--muted);font-size:.85rem}
+.cardfoot{display:flex;justify-content:space-between;align-items:center;gap:.6rem;color:var(--muted);font-size:.92rem}
 #linkbox canvas{display:block;margin:.8rem auto;border-radius:12px}
 .stage{grid-column:1/-1}
 #matchview{width:100%;height:auto;border-radius:12px}
@@ -78,7 +78,7 @@ video{width:100%;border-radius:var(--r);background:#000}
 .practice p{margin:0}
 #preview{cursor:zoom-in}
 #zoom-hint{margin:.2rem 0}
-#zoom-hint{font-weight:400;font-size:.86rem;color:var(--muted)}
+#zoom-hint{font-weight:400;font-size:.94rem;color:var(--muted)}
 
 .tour{margin-bottom:.9rem}
 .tour [hidden],.tourbar[hidden]{display:none}
