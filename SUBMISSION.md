@@ -12,7 +12,9 @@ often miss AI wildlife images.
 ## What it does
 SecondLook collects evidence the volunteer can see: does the caller's live photo show the same place,
 was the picture sent before, what does the file say about its origin, and are there records of the
-species nearby. It ends in a priority, never a verdict, and it has no "ignore" level. Dispatch for a
+species nearby. It also shows the animal's spot in the caller's live photo side by side, and, if the caller
+can safely step aside and send a second set, a depth hint that separates a real place from a flat picture
+(a hint only; it never changes the priority). It ends in a priority, never a verdict, and it has no "ignore" level. Dispatch for a
 person at risk is never held back by a check.
 
 ## How AI is used, responsibly
@@ -20,6 +22,9 @@ person at risk is never held back by a check.
 - ORB keypoints and RANSAC geometry show, line by line, which details two photos share.
 - No score of "fake" or "real" is shown. Missing information is shown as unknown.
 - Photos are not stored on any server and there is no API key.
+
+## Try it
+https://jinnat55.github.io/secondlook/ : press "Watch a 30-second case" or "Try the practice case yourself". No sign-in.
 
 ## Measured
 - Two different rooms (400 pairs): never reported as the same place.
@@ -30,7 +35,8 @@ person at risk is never held back by a check.
 ## Challenges
 The first species model was right only about one time in four, so it was replaced. The place check
 first flagged half of the genuine callers who had moved a lot; tuning on the room results brought that
-to a third. An independent code review found that a failed connection could have sent a caller's
+to a third. A stronger geometry step (MAGSAC) and double the keypoints were tried on the 400 wide pairs
+and did not fix it (151, 145, 137 and 123 pairs flagged against 135), so the setting stayed. An independent code review found that a failed connection could have sent a caller's
 photos to a stranger; that was fixed.
 
 ## What is next
@@ -42,6 +48,6 @@ JavaScript, Vite, OpenCV.js, ONNX Runtime Web, BioCLIP-2, PeerJS (WebRTC), C2PA,
 Built with AI coding assistants (Claude).
 
 ## About the demo video
-The sighting photo is a practice composite, labelled as such. The GBIF counts are real responses that
+The depth hint is not shown in the video; the practice frames were taken from one spot. The sighting photo is a practice composite, labelled as such. The GBIF counts are real responses that
 were fetched once and replayed during recording. The narration is a synthetic voice (Kokoro TTS).
 The wait for the model is shortened where the video says so.
