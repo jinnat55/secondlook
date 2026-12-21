@@ -5,6 +5,8 @@ A check can ask you to verify. It can never tell you to ignore a caller.
 
 **Try it in 30 seconds, no sign-in:** open https://jinnat55.github.io/secondlook/ and press "Watch a 30-second case", or "Try the practice case yourself".
 
+![First screen](docs/00-first-screen.jpg)
+
 ![Evidence card](docs/01-evidence-card.jpg)
 
 | Caller's phone | Somewhere else |
@@ -99,6 +101,11 @@ Scripts are in `scripts/`, raw results in `eval/`. No model was trained for this
 
 The "no shared details" limit (8 matches) was changed after seeing the room results, so read these
 numbers as development results, not as an independent test.
+
+**What did not help** (same 400 wide pairs, 7-Scenes). OpenCV.js ships ORB only, so a stronger geometry
+step was tried instead: MAGSAC at 3, 4 and 6 px called 151, 145 and 137 pairs "different" (RANSAC at 4 px:
+135). Raising the keypoints from 1,500 to 3,000 gave 123, at about 1.5 times the time. No variant called two
+different rooms "same place". The shipped setting is unchanged. A learned matcher is the open route.
 
 **Flat picture or real place** (`scripts/eval_planar.mjs`, `scripts/eval_depth_rule.mjs`). Real: the 7-Scenes
 pairs above that the matcher calls "same". Flat: a frame warped by a random camera turn, with noise, blur and
