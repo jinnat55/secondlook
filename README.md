@@ -24,6 +24,13 @@ with AI. Two documented examples:
   for the animal, and he was jailed for five weeks:
   https://www.yahoo.com/news/us/articles/man-jailed-five-weeks-sharing-193500901.html
 
+The same pattern shows up outside snake helplines. Los Angeles County Animal Care warns about fake
+AI images of shelter animals that waste limited resources
+(https://animalcare.lacounty.gov/news/when-compassion-is-manipulated-the-growing-problem-of-fake-ai-images-of-shelter-animals/),
+and Bitdefender reports lost-pet scammers who send AI-made "proof" photos of injured pets, and advises
+asking a finder for real-time proof (https://www.bitdefender.com/en-au/blog/hotforsecurity/missing-pet-ai-scam).
+SecondLook's live photo of the spot is that kind of real-time proof.
+
 Detectors alone are not enough to decide this. The WildAIGC-Bench paper (arXiv 2610.28087) tests ten
 detectors on AI images of made-up news events, not on wildlife. It reports that for 37% of those images at
 least three quarters of the detectors say "real". The setting differs from a rescue line, but it shows the
