@@ -3,6 +3,8 @@
 **Evidence cards for the volunteer who answers a wildlife rescue line.**
 A check can ask you to verify. It can never tell you to ignore a caller.
 
+**Try it in 30 seconds, no sign-in:** open https://jinnat55.github.io/secondlook/ and press "Watch a 30-second case", or "Try the practice case yourself".
+
 ![Evidence card](docs/01-evidence-card.jpg)
 
 | Caller's phone | Somewhere else |

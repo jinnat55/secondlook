@@ -92,3 +92,17 @@ video{width:100%;border-radius:var(--r);background:#000}
 .spotpair canvas{width:min(240px,42vw);height:auto;aspect-ratio:1;border-radius:14px;border:1px solid #2f463e;display:block}
 .spotpair figcaption{color:var(--muted);font-size:.9rem;margin-top:.3rem}
 .spot [hidden]{display:none}
+
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:1.4rem;align-items:center;max-width:1500px;margin:0 auto;padding:1.4rem clamp(1rem,3vw,2rem) 0}
+.hero h1{font-size:clamp(1.5rem,3.2vw,2.3rem);margin:0 0 .6rem}
+.hero p{margin:.4rem 0;max-width:62ch;color:var(--muted);font-size:1rem}
+.hero-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0 .4rem}
+.hero-note{font-size:.88rem!important}
+.hero img{width:100%;height:auto;max-height:240px;object-fit:cover;border-radius:var(--r);border:1px solid var(--edge);box-shadow:0 30px 60px -40px #000}
+body[data-open] .hero{display:none}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero img{order:-1;max-height:180px}}
+.top p{font-size:.9rem}
+.check{display:flex;align-items:center;gap:.6rem;min-height:44px}
+.check input{width:24px;height:24px;flex:none}
+.field a,footer a{display:inline-block;padding:.65rem .2rem;min-height:44px;line-height:1.2}
+body:not([data-open]) .tour{display:none}

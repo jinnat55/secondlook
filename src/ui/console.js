@@ -114,6 +114,7 @@ async function openReport(file, preset = {}) {
   if (size && size.width * size.height > MAX_PHOTO_PIXELS) { $('suggest').textContent = 'This picture is too large to open safely.'; return; }
   try { img = await decode(file); } catch { $('suggest').textContent = 'This file could not be opened as a photo. Try a JPEG or PNG.'; return; }
   const current = report = { id, practice, token: newToken(), requestedAt: Date.now(), requestedAt0: Date.now(), ...img, live: null, earlier: history(), sceneHits: [], suggestion: null };
+  document.body.dataset.open = '1';
   $('preview').src = img.canvas.toDataURL('image/jpeg', 0.85);
   $('preview').hidden = false; $('drop-text').hidden = true;
   $('linkbox').hidden = true; $('stage').hidden = true; $('synthid').value = '';
@@ -421,6 +422,8 @@ async function playTour() {
   $('tour-bar').hidden = true; $('tour-start').hidden = false; $('tour-start').textContent = '▶ Watch it again';
 }
 $('tour-start').addEventListener('click', playTour);
+$('hero-tour').addEventListener('click', playTour);
+$('hero-practice').addEventListener('click', () => $('practice').click());
 $('tour-stop').addEventListener('click', stopTour);
 
 onModelProgress((p) => { $('suggest').textContent = `Picture model is loading… ${Math.round(p * 100)}%`; });

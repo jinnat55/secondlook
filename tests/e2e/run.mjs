@@ -33,7 +33,7 @@ await page.locator('#species option').nth(5).waitFor({ state: 'attached' });
 await page.screenshot({ path: `${OUT}/01-empty.png` });
 
 step('30-second walkthrough');
-await page.click('#tour-start');
+await page.click('#hero-tour');
 await page.locator('#tour-caption:has-text("somewhere else")').waitFor({ timeout: 90000 });
 await page.locator('#priority[data-level=parallel]').waitFor({ timeout: 30000 });
 await page.locator('#tour-caption:has-text("really is at the door")').waitFor({ timeout: 90000 });

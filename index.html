@@ -15,9 +15,21 @@
     <button id="reset" type="button" class="ghost">Clear stored reports</button>
   </div>
 </header>
+<section class="hero" id="hero" aria-labelledby="hero-h">
+  <div>
+    <h1 id="hero-h">A caller sends a photo of a snake. Is the caller really there?</h1>
+    <p>SecondLook gives the rescue-line volunteer evidence while the dispatch goes out: is the caller at the spot now, was the picture sent before, what does the file say about its origin, does the species live nearby. It never says "fake" and never holds back a rescue.</p>
+    <div class="hero-actions">
+      <button id="hero-tour" type="button" class="primary">▶ Watch a 30-second case</button>
+      <button id="hero-practice" type="button">Try the practice case yourself</button>
+    </div>
+    <p class="hero-note">Photos stay on your devices and are not sent to any server. The practice photo is a labelled composite.</p>
+  </div>
+  <img src="demo/report.jpg" alt="Practice report photo: a snake on a doorstep (a labelled composite)" width="420" height="315" loading="eager">
+</section>
 <main class="console">
   <section class="intake panel" aria-labelledby="intake-h">
-    <h1 id="intake-h">New report</h1>
+    <h2 id="intake-h">New report</h2>
     <label class="drop" id="drop" tabindex="0">
       <input id="photo" type="file" accept="image/*" tabindex="-1">
       <img id="preview" alt="Photo sent by the caller" hidden>
