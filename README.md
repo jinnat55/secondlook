@@ -24,8 +24,10 @@ with AI. Two documented examples:
   for the animal, and he was jailed for five weeks:
   https://www.yahoo.com/news/us/articles/man-jailed-five-weeks-sharing-193500901.html
 
-Detectors alone are not enough to decide this. The WildAIGC-Bench paper (arXiv 2610.28087) reports
-that many AI wildlife images are judged real by most detector settings it tried. So SecondLook does
+Detectors alone are not enough to decide this. The WildAIGC-Bench paper (arXiv 2610.28087) tests ten
+detectors on AI images of made-up news events, not on wildlife. It reports that for 37% of those images at
+least three quarters of the detectors say "real". The setting differs from a rescue line, but it shows the
+same weakness. So SecondLook does
 not score "fake or real". It collects evidence the volunteer can see and check.
 
 ## What it does

@@ -7,7 +7,7 @@ Volunteers on wildlife rescue lines decide from a photo and a phone call whether
 some photos are now made or edited with AI. Friends of Snakes Society has written about AI snake
 pictures sent to its helpline. In Singapore, agencies searched for a crocodile that a man had added to
 his own reservoir photo. "Is this fake?" is the wrong question to bet a rescue on, because detectors
-often miss AI wildlife images.
+can miss AI images in the wild (one benchmark of ten detectors on made-up news-event images found most of them saying "real" for 37% of the AI images).
 
 ## What it does
 SecondLook collects evidence the volunteer can see: does the caller's live photo show the same place,
