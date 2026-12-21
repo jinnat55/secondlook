@@ -7,6 +7,8 @@ A check can ask you to verify. It can never tell you to ignore a caller.
 
 ![First screen](docs/00-first-screen.jpg)
 
+*Screenshots 01, 03 and 04 show real GBIF answers fetched on 15 Dec 2026 and replayed, because the build machine cannot reach GBIF. The photos are labelled practice composites.*
+
 ![Evidence card](docs/01-evidence-card.jpg)
 
 | Caller's phone | Somewhere else |
