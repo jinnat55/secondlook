@@ -17,6 +17,12 @@ can safely step aside and send a second set, a depth hint that separates a real 
 (a hint only; it never changes the priority). It ends in a priority, never a verdict, and it has no "ignore" level. Dispatch for a
 person at risk is never held back by a check.
 
+## Limits, up front
+SecondLook gives evidence, not a verdict. It cannot tell whether an animal was pasted into the caller's own real
+photo. A photo of a screen can pass the place check unless an optional second set, taken after a step aside,
+shows a flat picture. A real caller who moves a lot is flagged "different" about one time in three. The card
+says each of these on screen.
+
 ## How AI is used, responsibly
 - BioCLIP-2 runs in the browser and suggests the species. It is a suggestion; the volunteer's choice counts.
 - ORB keypoints and RANSAC geometry show, line by line, which details two photos share.
