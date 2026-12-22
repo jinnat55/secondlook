@@ -1,0 +1,58 @@
+{
+  "dataset": "Microsoft 7-Scenes, every 10th frame; near = 5-30 cm and 5-20 deg apart, wide = 30-80 cm and 20-45 deg",
+  "xfeat": {
+    "side": 640,
+    "topK": 1500,
+    "detect": 0.05,
+    "cosine": 0.88,
+    "ransacPx": 4,
+    "match": 12,
+    "weak": 8,
+    "minRatio": 0.25
+  },
+  "ms_total": {
+    "orb": 109972,
+    "xfeat_including_features": 601910
+  },
+  "table": {
+    "same:near": {
+      "n": 400,
+      "orb": {
+        "same": 359,
+        "unknown": 39,
+        "different": 2
+      },
+      "xfeat": {
+        "same": 386,
+        "unknown": 14,
+        "different": 0
+      }
+    },
+    "same:wide": {
+      "n": 400,
+      "orb": {
+        "same": 118,
+        "unknown": 147,
+        "different": 135
+      },
+      "xfeat": {
+        "same": 182,
+        "unknown": 116,
+        "different": 102
+      }
+    },
+    "different:room": {
+      "n": 400,
+      "orb": {
+        "same": 0,
+        "unknown": 1,
+        "different": 399
+      },
+      "xfeat": {
+        "same": 0,
+        "unknown": 0,
+        "different": 400
+      }
+    }
+  }
+}

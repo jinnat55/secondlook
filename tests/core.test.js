@@ -183,3 +183,29 @@ test('a spot in the report photo is found again in the live photo, or not at all
   assert.equal(spotBox([1, 0, 0, 0, 1, 0, 0, 0, -1], 1, 1, 80, 640, 480), null, 'a spot behind the camera');
   assert.equal(spotBox([100, 0, 0, 0, 100, 0, 0, 0, 1], 1, 1, 80, 640, 480), null, 'an absurd zoom is not trusted');
 });
+
+// ---- XFeat port (src/vision/xfeat.js) ----
+import { mutualMatches, extract } from '../src/vision/xfeat.js';
+
+test('mutualMatches keeps only mutual, similar pairs', () => {
+  const unit = (v) => { const n = Math.hypot(...v); return v.map((x) => x / n); };
+  const pad = (v) => [...v, ...new Array(64 - v.length).fill(0)];
+  const mk = (vs) => ({ n: vs.length, desc: Float32Array.from(vs.flatMap((v) => unit(pad(v)))) });
+  const A = mk([[1, 0], [0, 1], [1, 1]]), B = mk([[0, 1], [1, 0.02], [-1, -1]]);
+  const m = mutualMatches(A, B, 0.88);
+  assert.deepEqual(m.sort((p, q) => p[0] - q[0]), [[0, 1], [1, 0]]); // [1,1] has no similar partner, [-1,-1] points the other way
+});
+
+test('extract returns descriptors of unit length at image coordinates', async () => {
+  const w = 64, h = 64, w8 = 8, h8 = 8;
+  const img = { width: 100, height: 100, data: new Uint8ClampedArray(100 * 100 * 4).fill(128) };
+  const heat = new Float32Array(w * h); heat[20 * w + 30] = 0.9; heat[40 * w + 10] = 0.7; // two isolated peaks
+  const run = async (pix, hh, ww) => {
+    assert.equal(pix.length, 3 * ww * hh);
+    return { heat, rel: new Float32Array(w8 * h8).fill(0.5), desc: Float32Array.from({ length: 64 * w8 * h8 }, (_, i) => 1 + (i % 7)) };
+  };
+  const f = await extract(run, img, { side: 64, topK: 10, detect: 0.05 });
+  assert.equal(f.n, 2);
+  for (let i = 0; i < f.n; i++) assert.ok(Math.abs(Math.hypot(...f.desc.slice(64 * i, 64 * i + 64)) - 1) < 1e-5);
+  assert.ok(Math.abs(f.kp[0] - 30 * (100 / 64)) < 1e-4 && Math.abs(f.kp[1] - 20 * (100 / 64)) < 1e-4); // scaled back to the caller's pixel grid
+});

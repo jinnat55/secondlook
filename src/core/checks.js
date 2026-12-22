@@ -2,12 +2,14 @@
 import { distanceKm } from './geo.js';
 import { hamming, REUSE } from './phash.js';
 
+/** Details that line up, from the matcher that gave the verdict (XFeat when it ran, else ORB). */
+export const shown = (s) => s.xf?.inliers ?? s.inliers;
 export const LIMITS = { maxAgeMin: 30, maxDistanceKm: 2, identicalFrames: 0.15, copyDistance: 3, copyInliers: 0.9, followUpMin: 30, backgrounds: 12 };
 
 /** The frame that both the card and the picture below it talk about. */
 export function bestScene(scenes) {
   const rank = (s) => ['different', 'unknown', 'same'].indexOf(s.verdict);
-  return scenes.reduce((b, s, i) => (rank(s) > rank(scenes[b]) || (rank(s) === rank(scenes[b]) && s.inliers > scenes[b].inliers) ? i : b), 0);
+  return scenes.reduce((b, s, i) => (rank(s) > rank(scenes[b]) || (rank(s) === rank(scenes[b]) && shown(s) > shown(scenes[b])) ? i : b), 0);
 }
 
 /** live = null | { scenes: [compareScenes result], frameDiffs: [number], copyDistances: [number], takenAt, receivedAt, requestedAt, gps, imported } */
@@ -42,7 +44,7 @@ export function sceneCheck(live, claimed) {
     notes.unshift('Ask for a retake from the same spot and angle. A big change of viewpoint can cause this too');
   }
   if (problems.length) return { ...c, status: 'warn', strong: best.verdict === 'different' || problems.some((p) => p.includes('copy') || p.includes('identical')), headline: problems[0], notes: [...problems.slice(1), ...notes] };
-  if (best.verdict === 'same') return { ...c, status: 'pass', headline: `Same place: ${best.inliers} fixed details line up`, notes: [...notes, ...(live.depth?.cue === 'depth' ? [] : ['A photo of a screen showing the same picture would match too'])] };
+  if (best.verdict === 'same') return { ...c, status: 'pass', headline: `Same place: ${shown(best)} fixed details line up`, notes: [...notes, ...(live.depth?.cue === 'depth' ? [] : ['A photo of a screen showing the same picture would match too'])] };
   return { ...c, headline: 'Too little to compare the two photos', notes: ['Ask for a wider shot with fixed objects such as a door frame or tiles', ...notes] };
 }
 

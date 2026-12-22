@@ -8,7 +8,7 @@ import { scanBytes, originCheck } from '../core/provenance.js';
 import { readCredentials } from './credentials.js';
 import { phash, hamming } from '../core/phash.js';
 import { parseCoords, rangeLookup } from '../core/geo.js';
-import { sceneCheck, reuseCheck, rangeCheck, priority, bestScene, LIMITS } from '../core/checks.js';
+import { sceneCheck, reuseCheck, rangeCheck, priority, bestScene, shown, LIMITS } from '../core/checks.js';
 import { frameDifference } from '../vision/scene.js';
 import { depthCue } from '../core/depth.js';
 import { spotBox } from '../core/spot.js';
@@ -307,7 +307,7 @@ async function takeLive(p, how = {}) {
   $('stage').hidden = false;
   const same = scenes[best].verdict === 'same';
   $('stage-note').textContent = same
-    ? `${scenes[best].inliers} fixed details appear in both photos.`
+    ? `${shown(scenes[best])} fixed details appear in both photos.`
     : scenes[best].verdict === 'different' ? 'The fixed details of the two photos do not line up.' : 'Too few shared details to say either way.';
   // Chance matches are not drawn: a line should always mean "this is the same thing".
   drawMatch($('matchview'), current.canvas, frames[best].canvas, same ? scenes[best] : { ...scenes[best], lines: [] });

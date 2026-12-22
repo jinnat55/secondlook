@@ -11,3 +11,7 @@ Changes: background removed, resized, pasted with an added shadow.
 Scenes (doorway, steps): HPatches sequences i_porta and i_steps (Balntas et al., CVPR 2017),
 https://github.com/hpatches/hpatches-dataset. Changes: resized; a small perspective warp was
 added to the "live" frames to imitate a hand-held camera.
+
+XFeat keypoint network (public/models/xfeat.onnx): Potje, Cadar, Araujo, Martins, Nascimento, "XFeat: Accelerated
+Features for Lightweight Image Matching", CVPR 2024, https://github.com/verlab/accelerated_features (Apache-2.0).
+Changes: weights exported to ONNX; the post-processing is re-written in JavaScript (src/vision/xfeat.js).

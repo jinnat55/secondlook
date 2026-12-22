@@ -1,7 +1,8 @@
 // Heavy work off the main thread: scene matching (OpenCV.js) and species suggestion (BioCLIP in ONNX Runtime).
 import * as ort from 'onnxruntime-web/wasm';
 import { loadOpenCV } from '@opencvjs/web';
-import { compareScenes } from './scene.js';
+import { compareScenes, plausibleWarp } from './scene.js';
+import { extract, verdictFrom } from './xfeat.js';
 import { toTensor, rankSpecies } from '../core/species.js';
 
 // The picture model is large, so keep it in Cache Storage after the first download.
@@ -41,8 +42,45 @@ async function loadModel(base) {
   try { return await model; } catch (e) { model = undefined; throw e; }
 }
 
+// XFeat (2.6 MB) decides "same place"; ORB stays as the fallback and still feeds the copy and depth checks.
+let xfeat;
+async function loadXFeat(base) {
+  xfeat ??= (async () => {
+    const res = await cachedFetch(new URL('models/xfeat.onnx', base).href);
+    if (!res.ok) throw new Error(`xfeat model: ${res.status}`);
+    ort.env.wasm.numThreads = 1;
+    const session = await ort.InferenceSession.create(new Uint8Array(await res.arrayBuffer()));
+    return async (pix, h, w) => {
+      const r = await session.run({ image: new ort.Tensor('float32', pix, [1, 3, h, w]) });
+      return { desc: r.desc.data, heat: r.heat.data, rel: r.rel.data };
+    };
+  })();
+  try { return await xfeat; } catch (e) { xfeat = undefined; throw e; }
+}
+const features = new Map();
+async function featuresOf(run, img) {
+  let sum = 0;
+  for (let i = 0; i < img.data.length; i += 997) sum = (sum * 31 + img.data[i]) | 0;
+  const key = `${img.width}x${img.height}:${sum}`;
+  if (!features.has(key)) {
+    if (features.size >= 16) features.delete(features.keys().next().value);
+    features.set(key, await extract(run, img));
+  }
+  return features.get(key);
+}
+
 const handlers = {
-  async compare({ a, b }) { return compareScenes(await loadOpenCV(), a, b); },
+  async compare({ a, b, base }) {
+    const cv = await loadOpenCV();
+    const orb = compareScenes(cv, a, b);
+    try {
+      const run = await loadXFeat(base);
+      const x = verdictFrom(cv, await featuresOf(run, a), await featuresOf(run, b), a, plausibleWarp);
+      return { ...orb, verdict: x.verdict, reason: x.reason, lines: x.lines, H: x.H, matcher: 'XFeat', xf: { inliers: x.inliers, matches: x.matches, ratio: x.ratio } };
+    } catch (e) {
+      return { ...orb, matcher: 'ORB' };
+    }
+  },
   async species({ pixels, base }) {
     const { meta, matrix, session } = await loadModel(base);
     const t0 = performance.now();

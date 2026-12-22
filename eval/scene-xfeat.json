@@ -1,0 +1,35 @@
+{
+  "dataset": "HPatches sequences (every sequence, images 1-4)",
+  "sequences": 116,
+  "matcher": "XFeat",
+  "config": {
+    "side": 640,
+    "topK": 1500,
+    "detect": 0.05,
+    "cosine": 0.88,
+    "ransacPx": 4,
+    "match": 12,
+    "weak": 8,
+    "minRatio": 0.25
+  },
+  "table": {
+    "same:light": {
+      "n": 171,
+      "same": 171,
+      "unknown": 0,
+      "different": 0
+    },
+    "different:cross": {
+      "n": 348,
+      "same": 1,
+      "unknown": 1,
+      "different": 346
+    },
+    "same:viewpoint": {
+      "n": 177,
+      "same": 167,
+      "unknown": 2,
+      "different": 8
+    }
+  }
+}

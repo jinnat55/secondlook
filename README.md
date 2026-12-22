@@ -43,7 +43,7 @@ not score "fake or real". It collects evidence the volunteer can see and check.
 
 | Check | How | What it cannot show |
 |---|---|---|
-| Same place, now | The caller takes live photos from a safe spot; ORB keypoints + RANSAC homography compare the fixed background | That the animal was there |
+| Same place, now | The caller takes live photos from a safe spot; XFeat keypoints (learned, in the browser) + MAGSAC homography compare the fixed background; ORB + RANSAC is the fallback | That the animal was there |
 | Depth hint (inside "Same place"), optional | After the caller takes a second set one step to the side, do the two sets fit one flat surface? A room with depth does not; a photo of a screen does | Anything alone: a caller who did not move looks flat too, and the numbers below come from simulated flat pictures |
 | The animal's spot | You mark the animal; the match shows the same spot in the live photo, side by side | Whether the animal was ever there. It may have moved on |
 | Sent before? | 64-bit picture hash against the last 40 reports on this computer, background matching against the last 12 | Pictures never sent to this computer |
@@ -59,7 +59,7 @@ The card ends in a priority, never a verdict: *Respond now*, *Respond, and verif
 caller's phone (capture.html)          volunteer's computer (index.html)
   3 live photos, time, location  --->  checks -> evidence card -> priority
         WebRTC (PeerJS), or a          |
-        .secondlook file               +- Web Worker: OpenCV.js scene match, BioCLIP-2 (ONNX Runtime Web)
+        .secondlook file               +- Web Worker: XFeat + OpenCV.js scene match, BioCLIP-2 (ONNX Runtime Web)
                                        +- C2PA / EXIF / byte scan, picture hash (local)
                                        +- GBIF occurrence API (species name and coordinates only)
 ```
@@ -94,29 +94,45 @@ A live caller link needs the app to be served over HTTPS, because phones only op
 
 Scripts are in `scripts/`, raw results in `eval/`. No model was trained for this project.
 
-**Same place, real rooms** (Microsoft 7-Scenes, 400 pairs per row)
+**Same place, real rooms** (Microsoft 7-Scenes, 400 pairs per row; `scripts/eval_xfeat.mjs`, `eval/xfeat.json`)
 
-| Pair | same place | unknown | different |
-|---|---|---|---|
-| Same room, 5-30 cm and 5-20° apart | 359 | 39 | 2 |
-| Same room, 30-80 cm and 20-45° apart | 118 | 147 | **135** |
-| Two different rooms | 0 | 1 | 399 |
+| Pair | matcher | same place | unknown | different |
+|---|---|---|---|---|
+| Same room, 5-30 cm and 5-20° apart | XFeat (shipped) | 386 | 14 | 0 |
+| | ORB (fallback) | 359 | 39 | 2 |
+| Same room, 30-80 cm and 20-45° apart | XFeat (shipped) | 182 | 116 | **102** |
+| | ORB (fallback) | 118 | 147 | **135** |
+| Two different rooms | XFeat (shipped) | 0 | 0 | 400 |
+| | ORB (fallback) | 0 | 1 | 399 |
+
+XFeat (Potje et al., CVPR 2024, Apache-2.0) is a small learned keypoint network (2.6 MB, ONNX). Its limits were
+chosen by a coarse sweep on these same pairs (`eval/xfeat-sweep.json`: cosine 0.82 / 0.88 / 0.92, RANSAC or MAGSAC,
+at least 8 to 40 inliers), so these are development numbers. The chosen setting gives the same picture in each of the
+four rooms (never "same" for different rooms in any of them). The browser-side code (`src/vision/xfeat.js`) was
+checked against the PyTorch reference: both give the same table to within a few pairs. The depth hint and the
+"practically a copy" check still use the ORB numbers, and the depth hint was not re-tuned for XFeat.
+Cost: about 0.3 s per photo in a single-thread Node run, against about 0.02 s per pair for ORB.
 
 **Same place, HPatches sequences** (mostly flat scenes)
 
-| Pair | same place | unknown | different |
-|---|---|---|---|
-| Same scene, lighting changed (171) | 154 | 12 | 5 |
-| Same scene, viewpoint changed (177) | 164 | 9 | 4 |
-| Different scenes (348) | **1** | 0 | 347 |
+| Pair | matcher | same place | unknown | different |
+|---|---|---|---|---|
+| Same scene, lighting changed (171) | XFeat | 171 | 0 | 0 |
+| | ORB | 154 | 12 | 5 |
+| Same scene, viewpoint changed (177) | XFeat | 167 | 2 | 8 |
+| | ORB | 164 | 9 | 4 |
+| Different scenes (348) | XFeat | **1** | 1 | 346 |
+| | ORB | **1** | 0 | 347 |
+
+(`scripts/eval_scene_xfeat.mjs`, `eval/scene-xfeat.json`.)
 
 The "no shared details" limit (8 matches) was changed after seeing the room results, so read these
 numbers as development results, not as an independent test.
 
-**What did not help** (same 400 wide pairs, 7-Scenes). OpenCV.js ships ORB only, so a stronger geometry
-step was tried instead: MAGSAC at 3, 4 and 6 px called 151, 145 and 137 pairs "different" (RANSAC at 4 px:
-135). Raising the keypoints from 1,500 to 3,000 gave 123, at about 1.5 times the time. No variant called two
-different rooms "same place". The shipped setting is unchanged. A learned matcher is the open route.
+**What helped and what did not** (same 400 wide pairs, 7-Scenes). With the ORB matcher, a stronger geometry step
+(MAGSAC at 3, 4 and 6 px: 151, 145 and 137 pairs "different" against 135) and double the keypoints (123) did not
+fix the false flags. A learned matcher did: XFeat with MAGSAC at 4 px cut them to 102 and kept two different rooms
+apart. The ORB code stays as the fallback if the XFeat model cannot load.
 
 **Flat picture or real place** (`scripts/eval_planar.mjs`, `scripts/eval_depth_rule.mjs`). Real: the 7-Scenes
 pairs above that the matcher calls "same". Flat: a frame warped by a random camera turn, with noise, blur and
@@ -159,6 +175,6 @@ where the animal is large; in a wide shot, click the animal to give the model a 
 
 ## Licences
 
-Code: MIT. BioCLIP-2 (Imageomics): MIT. OpenCV: Apache-2.0. ONNX Runtime: MIT. Practice photos:
+Code: MIT. BioCLIP-2 (Imageomics): MIT. XFeat (VeRLab, UFMG; weights converted to ONNX): Apache-2.0. OpenCV: Apache-2.0. ONNX Runtime: MIT. Practice photos:
 see `public/CREDITS.txt`. 7-Scenes is used only for evaluation under its own research licence and is
 not included.
